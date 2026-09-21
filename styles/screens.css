@@ -1,0 +1,586 @@
+/* Per-screen styles. Screens are stubs at step 00 — this file fills up from step 01. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Startup error card (bad SECRET_WORD) */
+.config-error {
+  text-align: left;
+  border-left: 4px solid var(--accent);
+}
+.config-error code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  background: rgba(212, 65, 111, 0.1);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+
+/* ===================== Screen 1 — Wordle ===================== */
+
+/*
+ * The whole screen is a vertical budget: everything but the grid has a fixed
+ * height, and the tiles take whatever is left. The third term in --tile is what
+ * makes six rows plus a keyboard fit a 320x568 viewport without scrolling.
+ */
+.card--wordle {
+  --tile: min(14vw, 62px, (100dvh - 366px) / 6);
+  --tile-gap: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 12px;
+}
+
+.wg__header {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 4.6vw, 1.4rem);
+  line-height: 1.2;
+}
+
+.wg__sub {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  max-width: 26rem;
+}
+
+/* ---- grid ---- */
+.wg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+}
+
+.wg__row {
+  display: flex;
+  gap: var(--tile-gap);
+}
+
+.wg__tile {
+  width: var(--tile);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--tile-empty-border);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: calc(var(--tile) * 0.52);
+  line-height: 1;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--ink);
+  user-select: none;
+}
+
+.wg__tile--filled { border-color: var(--ink-soft); }
+
+.wg__tile--correct,
+.wg__tile--present,
+.wg__tile--absent {
+  border-color: transparent;
+  color: #fff;
+}
+
+.wg__tile--correct { background: var(--tile-correct); }
+.wg__tile--present { background: var(--tile-present); }
+.wg__tile--absent  { background: var(--tile-absent); }
+
+.wg__tile--pop  { animation: tile-pop 100ms ease-out; }
+.wg__tile--flip { animation: tile-flip 300ms ease-in-out; }
+
+@keyframes tile-pop {
+  from { transform: scale(0.88); }
+  to   { transform: scale(1); }
+}
+
+@keyframes tile-flip {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0); }
+}
+
+.wg__row--shake { animation: row-shake 400ms ease; }
+
+@keyframes row-shake {
+  10%, 90% { transform: translateX(-4px); }
+  20%, 80% { transform: translateX(6px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+/*
+ * Message line. Two lines are reserved, not one: the loss message wraps at
+ * 320px, and reserving only its common height would shunt the layout down.
+ */
+.wg__msg {
+  min-height: 2.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.15rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---- keyboard ---- */
+.kb {
+  width: 100%;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kb__row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+/*
+ * The one documented exception to the 44px tap-target floor: ten keys cannot be
+ * 44px wide on a 320px screen. SPEC §6 sets the rule for keys at 40px tall.
+ */
+.kb__key {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  height: clamp(40px, 5.6dvh, 52px);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: #f0e4e8;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.kb__key:hover { background: #e7d6db; }
+.kb__key:active { transform: translateY(1px); background: #ddc8ce; }
+.kb__key--wide { flex: 1.5 1 0; font-size: 1rem; }
+
+/* Letter feedback, mirroring the tiles. Best status per letter wins. */
+.kb__key--correct,
+.kb__key--present,
+.kb__key--absent { color: #fff; }
+
+.kb__key--correct { background: var(--tile-correct); }
+.kb__key--present { background: var(--tile-present); }
+.kb__key--absent  { background: var(--tile-absent); }
+
+.kb__key--correct:hover { background: var(--tile-correct); }
+.kb__key--present:hover { background: var(--tile-present); }
+.kb__key--absent:hover  { background: var(--tile-absent); }
+
+/* ---- continue ---- */
+.card--wordle .btn { margin-top: 2px; max-width: 30rem; }
+
+.btn--pulse { animation: btn-pulse 900ms ease; }
+
+@keyframes btn-pulse {
+  0%, 100% { transform: scale(1); }
+  35%      { transform: scale(1.045); }
+}
+
+@media (min-width: 420px) {
+  .card--wordle { padding: 20px 20px; gap: 10px; }
+  .wg__sub { font-size: 0.8125rem; }
+}
+
+/* Short viewports (320x568 is the target): claw back chrome so the tiles stay legible. */
+@media (max-height: 620px) {
+  .shell { padding-top: 8px; padding-bottom: 8px; }
+  .card--wordle { padding: 10px 12px; gap: 6px; }
+  /* The summary and plan grid are the tallest non-Wordle screens. */
+  .card--summary { gap: 12px; padding: 18px 16px; }
+  .card--summary .field--note { min-height: 72px; }
+  .card--plan { gap: 12px; padding: 18px 14px; }
+}
+
+/* ===================== Screen 2 — The Ask ===================== */
+
+.ask__hero {
+  width: 120px;
+  height: 120px;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+.ask__hero--emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+  line-height: 1;
+  background: linear-gradient(160deg, #fbe9ef, #f4d7e0);
+}
+
+/*
+ * One line, always. The card is the sizing container, so the heading scales
+ * with the card rather than the viewport — vw would keep growing after the
+ * card hits its 34rem cap and overflow it.
+ */
+.card--ask { container-type: inline-size; }
+
+.ask__heading {
+  max-width: none;
+  white-space: nowrap;
+  /* Fallback for browsers without container queries; overridden just below. */
+  font-size: clamp(0.9rem, 4.6vw, 1.85rem);
+  /*
+   * ~7% headroom rather than a snug fit: Apple Color Emoji renders the two
+   * blossoms wider than Chrome does, and nowrap has no way to recover.
+   */
+  font-size: min(5.85cqw, 1.85rem);
+}
+
+/*
+ * The playfield. Explicit height and position:relative so the NO button can be
+ * absolutely positioned inside it — the layout never reflows as it moves.
+ */
+.ask__field {
+  position: relative;
+  width: 100%;
+  height: 264px;
+  margin-top: 2px;
+}
+
+/*
+ * YES and NO share one class and one look — the choice must appear even.
+ * Both are absolute and placed by onEnter, so nothing reflows as NO runs.
+ */
+.ask__choice {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  padding: 14px 28px;
+  min-height: 52px;
+  transform-origin: center;
+}
+
+.ask__choice:active { transform: scale(0.97); }
+
+.ask__no { will-change: left, top; }
+
+@media (min-width: 420px) {
+  .ask__field { height: 300px; }
+}
+
+/* ===================== Screen 3 — Confirm ===================== */
+
+.confirm__tile {
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #fbe9ef, #f4d7e0);
+  font-size: 46px;
+  line-height: 1;
+  animation: tile-cheer 620ms cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+/* A GIF or photo gets a little more room than the emoji stand-in. */
+.confirm__tile--media {
+  width: 132px;
+  height: 132px;
+  border-radius: 22px;
+  object-fit: cover;
+}
+
+@keyframes tile-cheer {
+  0%   { transform: scale(0.72) rotate(-7deg); opacity: 0; }
+  55%  { transform: scale(1.06) rotate(3deg);  opacity: 1; }
+  100% { transform: scale(1) rotate(0deg);     opacity: 1; }
+}
+
+/* Same one-line treatment as the ask heading; see the note there on cqw. */
+.card--confirm { container-type: inline-size; }
+
+.confirm__heading {
+  max-width: none;
+  white-space: nowrap;
+  line-height: 1.15;
+  /* Fallback for browsers without container queries; overridden just below. */
+  font-size: clamp(0.85rem, 4.3vw, 1.7rem);
+  font-size: min(5.4cqw, 1.7rem);
+}
+
+.card--confirm .confirm__go { max-width: 22rem; margin-top: 4px; }
+
+/* ===================== Screen 4 — Schedule ===================== */
+
+.field-group {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/*
+ * 16px minimum is not cosmetic: below it, iOS Safari zooms the viewport on
+ * focus. Fixing that with user-scalable=no is not an option — see CLAUDE.md.
+ */
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--tile-empty-border);
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.field:focus { border-color: var(--accent); }
+
+/* Keep the native control's own picker UI — the OS wheels beat anything custom. */
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238a5c69' stroke-width='2' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+  padding-right: 38px;
+}
+
+input.field[type='date'] { padding-right: 10px; }
+
+.card--schedule .btn { margin-top: 4px; }
+
+/* ===================== Screen 5 — Date plan ===================== */
+
+.plan__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .plan__grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/*
+ * Each card is split 70/30: the emoji cluster fills the top, the label sits in
+ * a fixed band underneath, so cards stay aligned whatever the label's length.
+ */
+.plan__card {
+  display: grid;
+  grid-template-rows: 7fr 3fr;
+  min-height: 116px;
+  padding: 10px 6px;
+  border: 2px solid var(--tile-empty-border);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.plan__card:hover { border-color: #e9c3ce; }
+
+.plan__emojis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: clamp(17px, 7.4vw, 30px);
+  line-height: 1;
+}
+
+@media (min-width: 560px) {
+  .plan__emojis { font-size: 26px; }
+}
+
+.plan__emoji { display: block; }
+
+.plan__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.plan__card[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgba(212, 65, 111, 0.09);
+  transform: translateY(-2px);
+}
+
+.card--plan .btn { margin-top: 4px; }
+
+/* ===================== Screen 6 — Summary ===================== */
+
+.recap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(212, 65, 111, 0.06);
+}
+
+.recap__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.recap__label {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.recap__value {
+  flex: 1 1 auto;
+  text-align: right;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;   /* long plan names and dates must not overflow */
+}
+
+.field--note {
+  padding: 10px 14px;
+  line-height: 1.45;
+  resize: vertical;
+  min-height: 84px;
+}
+
+.hearts-row {
+  color: var(--accent);
+  letter-spacing: 0.35em;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+/* ===================== Screen 7 — Punchline ===================== */
+
+.pay__body { max-width: 26rem; }
+
+.pay__line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--tile-empty-border);
+  border-radius: 16px;
+}
+
+.pay__item { font-weight: 600; }
+
+.pay__price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+
+.pay__terms {
+  margin: -8px 0 0;
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}
+
+/*
+ * Honeypot: off-screen rather than display:none, which bots detect and skip.
+ * font-size keeps it out of iOS's zoom-on-focus rule if it is ever focused.
+ */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  font-size: 16px;
+}
+
+.pay__status:empty { display: none; }
+
+.pay__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pay__error { margin: 0; color: var(--accent-strong); font-size: 0.9375rem; }
+.pay__mailto { display: inline-block; }
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===================== Screen 8 — Sent ===================== */
+
+.sent__mark {
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #fbe9ef, #f4d7e0);
+  font-size: 46px;
+  line-height: 1;
+}
+
+.card--sent { container-type: inline-size; }
+
+/* One line, like the other two headings; see the note on .ask__heading. */
+.card--sent .display {
+  max-width: none;
+  white-space: nowrap;
+  /* Fallback for browsers without container queries; overridden just below. */
+  font-size: clamp(0.8rem, 4.2vw, 1.6rem);
+  font-size: min(5.3cqw, 1.6rem);
+}

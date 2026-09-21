@@ -1,0 +1,23 @@
+/* Design tokens only. Colours, type, spacing, radii, shadows. */
+:root {
+  --bg-top:    #fdf6f0;
+  --bg-bottom: #f7dfe6;
+  --card:      #fdfbf7;
+  --ink:       #5b2233;
+  --ink-soft:  #8a5c69;
+
+  --accent:        #d4416f;
+  --accent-strong: #b8325c;
+
+  --tile-correct: #5b9c6b;
+  --tile-present: #d9a441;
+  --tile-absent:  #b6adb0;
+  --tile-empty-border: #e3d3d8;
+
+  --radius-card: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 18px 40px -18px rgba(91, 34, 51, 0.35);
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
