@@ -574,6 +574,21 @@ input.field[type='date'] { padding-right: 10px; }
   line-height: 1;
 }
 
+.dev-notice {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(212, 65, 111, 0.09);
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.dev-notice code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95em;
+}
+
 .card--sent { container-type: inline-size; }
 
 /* One line, like the other two headings; see the note on .ask__heading. */

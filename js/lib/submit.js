@@ -1,4 +1,4 @@
-import { WEB3FORMS_KEY, MAX_GUESSES, PLANS } from '../config.js';
+import { WEB3FORMS_KEY, OWNER_EMAIL, MAX_GUESSES, PLANS } from '../config.js';
 import { prettyDate, prettyTime } from './datetime.js';
 
 const ENDPOINT = 'https://api.web3forms.com/submit';
@@ -33,7 +33,13 @@ export function buildPayload(state) {
 /** True when there is no key yet — the flow stays testable before one exists. */
 export const isDevMode = () => !WEB3FORMS_KEY;
 
+/** ?failsend forces the error path so the retry + mailto UI can be checked. */
+const forceFailure = () => new URLSearchParams(location.search).has('failsend');
+
 export async function send(payload) {
+  // Checked before dev mode so the failure UI is reachable without a key.
+  if (forceFailure()) throw new Error('forced failure (?failsend)');
+
   // No key yet: skip the network entirely and behave as though it worked.
   // The console call is deliberate and only reachable in this branch.
   if (isDevMode()) {
@@ -78,5 +84,7 @@ export function mailtoHref(payload) {
     `Submitted: ${payload.submitted_at}`,
   ].join('\n');
 
-  return `mailto:?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${encodeURIComponent(OWNER_EMAIL)}`
+    + `?subject=${encodeURIComponent(payload.subject)}`
+    + `&body=${encodeURIComponent(body)}`;
 }

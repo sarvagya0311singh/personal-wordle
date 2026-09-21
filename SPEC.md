@@ -36,7 +36,8 @@ export const MAX_GUESSES = 6;
 export const RECIPIENT_NAME = 'Sarvagya';     // used in the Wordle messages only
 export const HERO_IMAGE = 'assets/hero.jpg';  // '' → 🐶 emoji placeholder
 export const CONFIRM_MEDIA = 'assets/dog.gif'; // screen 3 tile; '' → 🎉 emoji
-export const WEB3FORMS_KEY = '';              // paste the access key before deploying
+export const WEB3FORMS_KEY = 'f5614309-…';     // set; routes mail by key alone
+export const OWNER_EMAIL = 'psarvagyasingh@gmail.com'; // mailto: fallback only
 export const FEE_LABEL = '₹499';              // display text only — nothing is charged
 
 export const PLANS = [
@@ -559,8 +560,13 @@ without sending.
 
 - Keep state in `localStorage`.
 - Show: `Hmm, that didn't send. Try again?` with a **Retry** button.
-- Also offer a `mailto:` fallback link with subject and body pre-filled from the same
-  data, so the information survives even if the network never cooperates.
+- Also offer a `mailto:` fallback link addressed to `OWNER_EMAIL`, with subject and
+  body pre-filled from the same data, so the information survives even if the network
+  never cooperates.
+
+`OWNER_EMAIL` is used **only** for that fallback. Web3Forms routes by access key alone
+and rejects any destination in the payload — that is what keeps the address out of the
+normal send path. The fallback necessarily exposes it in page source.
 
 **If `WEB3FORMS_KEY` is empty:** skip the network call, log the payload to the console,
 and advance to screen 8 as if it succeeded. This keeps the flow testable before the key

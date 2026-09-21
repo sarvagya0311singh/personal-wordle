@@ -4,24 +4,31 @@ Static files, no build step. Vercel serves the repo root as-is.
 
 ---
 
-## 1. Paste your Web3Forms key first
+## 1. Web3Forms key — already done ✅
 
-**Do this before deploying**, or the first real submission is only logged to the console.
+The key is set in [`js/config.js`](js/config.js) and a real submission has been
+confirmed accepted by the API. Nothing to do here unless you change the destination.
 
-1. Go to [web3forms.com](https://web3forms.com) and enter the email address where you
-   want her answers to land.
-2. They email you an **Access Key** (a UUID).
-3. Put it in [`js/config.js`](js/config.js):
+Web3Forms decides where mail goes **from the access key alone** — you cannot put a
+destination address in the request. That is deliberate on their side, otherwise anyone
+could use it as a spam relay. To send to a different address, create a new key for it
+at [web3forms.com](https://web3forms.com) and swap it in:
 
-   ```js
-   export const WEB3FORMS_KEY = 'paste-your-uuid-here';
-   ```
+```js
+export const WEB3FORMS_KEY = 'your-new-uuid';
+```
 
-The key is visible in page source. That is by design and it is safe — it only permits
-submitting to *your* form. **Your actual email address never appears in the code.**
+If the key is ever blanked, the app falls back to development mode: it skips the
+network, logs the payload to the console, and the Sent screen shows a warning that
+nothing was emailed. That warning is only visible while the key is missing.
 
-While the key is `''` the app runs in development mode: it skips the network entirely,
-logs the payload to the console, and advances to the Sent screen as though it worked.
+**On the key being public:** it is visible in page source by design. It only permits
+submitting to your form — it cannot read anything back. The practical risk is someone
+scraping it and pushing junk into your inbox; the honeypot field blocks naive bots, and
+you can rotate the key if it ever becomes a problem.
+
+`OWNER_EMAIL` in the same file *is* your real address, and it is also visible in page
+source. It is used only to address the `mailto:` fallback when a network send fails.
 
 ---
 
@@ -82,7 +89,8 @@ Everything tunable is at the top of [`js/config.js`](js/config.js):
 | `PLANS` | The six date plans — add or remove freely, the grid follows. Each has an `emojis` array shown on the card |
 | `TIME_START` / `TIME_END` / `TIME_STEP` | The time dropdown range |
 | `FEE_LABEL` | The joke fee on screen 7 — display text only, nothing is charged |
-| `WEB3FORMS_KEY` | Where submissions go |
+| `WEB3FORMS_KEY` | Where submissions go — the destination is baked into the key |
+| `OWNER_EMAIL` | Only used to address the `mailto:` fallback if the network send fails. Visible in page source |
 
 To change the word:
 
@@ -108,6 +116,11 @@ changing the word send her the link with `?reset` on the end once:
 | `/` | Normal flow, resumes where she left off |
 | `/?reset` | Clears saved state and starts over |
 | `/?selftest` | Logs the 8 Wordle scoring cases to the console — all must pass |
+| `/?failsend` | Forces the submission to fail, so you can check the Retry button and the `mailto:` fallback. Works with or without a key |
+
+**You do not need to deploy to test the email.** `api.web3forms.com` accepts browser
+requests from a `localhost` origin, so once the key is pasted a real submission from
+`http://localhost:8000` lands in your inbox (check spam on the first one).
 
 Locally:
 
